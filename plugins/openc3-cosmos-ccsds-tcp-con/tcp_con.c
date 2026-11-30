@@ -139,9 +139,8 @@ int send_telemetry(int client_fd_tlm){
     while ( sent_total < packet_size )
     {
         ssize_t bytes_sent = send(client_fd_tlm,((uint8_t *)&packet) + sent_total,packet_size - sent_total, MSG_NOSIGNAL);
-        sent_total+=bytes_sent;
         if (bytes_sent < 0)
-        {   
+        {
             // TCP connection was full so try again
             if (errno == EINTR)
             {
@@ -166,7 +165,7 @@ int send_telemetry(int client_fd_tlm){
 
 int receive_commands(int client_fd_cmd){
     // buffer is 8 bit integers to keep reading packet payload simple
-    // This causes packet headers feilds to be split
+    // This causes packet headers fields to be split
     // buffer[0] -> [ version (3 bits), type (1 bit), Secondary header (1 bit), APID (first 3 bits most significant bits) ]
     // buffer[1] -> [ APID (last 8 bits) ]
     // buffer[2] -> [ Sequence flag (2 bits), Sequence count (first 6 most significant bits)]
@@ -209,13 +208,13 @@ int receive_commands(int client_fd_cmd){
             {
                 fprintf(fptr,"%c",(char)buffer[i]); // Add a character every iteration
             }
-            fprintf(fptr,"%c",null_byte); // Add the null byte at the end becasue fprintf does not do that
+            fprintf(fptr,"%c",null_byte); // Add the null byte at the end because fprintf does not do that
             fclose(fptr);
             return 0;
         }
         else
         {
-            printf("Packet lenght is: %d, not the expected length of: %d\n", total, 6 + data_length);
+            printf("Packet length is: %d, not the expected length of: %d\n", total, 6 + data_length);
         }
     }
 
