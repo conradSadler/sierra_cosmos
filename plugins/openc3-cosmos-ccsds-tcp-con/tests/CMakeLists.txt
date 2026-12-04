@@ -67,7 +67,7 @@ add_custom_target(generate_report
     DEPENDS merge_coverage_data
     VERBATIM
 )
-add_custom_target(show_report ALL
+add_custom_target(show_report
     COMMAND llvm-cov show "$<TARGET_FILE:tcp_con_test>" -instr-profile=${CMAKE_CURRENT_BINARY_DIR}/tests.profdata -show-branches=count -format=html "-output-dir=${CMAKE_CURRENT_BINARY_DIR}/coverage" "${TCP_CON_SOURCE}"
     DEPENDS merge_coverage_data
     VERBATIM
