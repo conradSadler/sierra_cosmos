@@ -48,7 +48,7 @@ endif()
 #set(PROFRAW_TEST "tests.profraw")
 #set(PROFRAW_FILE "coverage.profraw")
 
- get_filename_component(run_test "${CMAKE_CURRENT_SOURCE_DIR}/../tcp_con.c" ABSOLUTE)
+ get_filename_component(TCP_CON_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../tcp_con.c" ABSOLUTE)
  add_custom_target(run_test
      COMMAND "${CMAKE_COMMAND}" -E env
          "LLVM_PROFILE_FILE=${CMAKE_CURRENT_BINARY_DIR}/tests.profraw"
@@ -63,12 +63,12 @@ add_custom_target(merge_coverage_data
     VERBATIM
 )
 add_custom_target(generate_report
-    COMMAND llvm-cov report "$<TARGET_FILE:tcp_con_test>" "-instr-profile=${CMAKE_CURRENT_BINARY_DIR}/tests.profdata" "${run_test}"
+    COMMAND llvm-cov report "$<TARGET_FILE:tcp_con_test>" "-instr-profile=${CMAKE_CURRENT_BINARY_DIR}/tests.profdata" "${TCP_CON_SOURCE}"
     DEPENDS merge_coverage_data
     VERBATIM
 )
-add_custom_target(ALL show_report
-    COMMAND llvm-cov show "$<TARGET_FILE:tcp_con_test>" -instr-profile=${CMAKE_CURRENT_BINARY_DIR}/tests.profdata -show-branches=count -format=html -output-dir="${CMAKE_CURRENT_BINARY_DIR}/coverage" "${TCP_CON_SOURCE}"
+add_custom_target(show_report ALL
+    COMMAND llvm-cov show "$<TARGET_FILE:tcp_con_test>" -instr-profile=${CMAKE_CURRENT_BINARY_DIR}/tests.profdata -show-branches=count -format=html "-output-dir=${CMAKE_CURRENT_BINARY_DIR}/coverage" "${TCP_CON_SOURCE}"
     DEPENDS merge_coverage_data
     VERBATIM
 )

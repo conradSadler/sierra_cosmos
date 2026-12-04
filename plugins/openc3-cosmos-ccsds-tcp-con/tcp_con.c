@@ -142,13 +142,14 @@ int send_telemetry(int client_fd_tlm){
         if (bytes_sent < 0)
         {
             // TCP connection was full so try again
-            if (errno == EINTR)
+            if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)
             {
                 continue;
             }
             else
             {
                 perror("Error sending bytes!");
+                return -1;
             }
 
         }
@@ -158,7 +159,6 @@ int send_telemetry(int client_fd_tlm){
             return -1;
         }
         sent_total += bytes_sent;
-        
     }
     return 0;
 }
