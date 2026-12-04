@@ -357,7 +357,7 @@ namespace {
         // Test for various common connection errors and make sure code properly sends packet in these situations
         io.sends = {-EINTR, 3, -EAGAIN, 2, -EWOULDBLOCK, 5};
         ASSERT_EQ(send_telemetry(telemetry_client), 0);
-
+        
         const std::vector<unsigned char> expected = {
             0x00, 0x01, 0xc0, 0x00, 0x00, 0x03, 0x00, 0x00, 0xa4, 0x10
         };

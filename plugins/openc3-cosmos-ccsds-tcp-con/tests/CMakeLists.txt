@@ -48,25 +48,30 @@ endif()
 #set(PROFRAW_TEST "tests.profraw")
 #set(PROFRAW_FILE "coverage.profraw")
 
-add_custom_target(run_test 
-    COMMAND LLVM_PROFILE_FILE="$PWD/tests/.build/coverage/tests.profraw" tests/.build/coverage/tcp_con_test
-    DEPENDS tcp_con_under_test tcp_con_test)
+ get_filename_component(run_test "${CMAKE_CURRENT_SOURCE_DIR}/../tcp_con.c" ABSOLUTE)
+ add_custom_target(run_test
+     COMMAND "${CMAKE_COMMAND}" -E env
+         "LLVM_PROFILE_FILE=${CMAKE_CURRENT_BINARY_DIR}/tests.profraw"
+         "$<TARGET_FILE:tcp_con_test>"
+     DEPENDS tcp_con_test
+     VERBATIM
+ )
+    
 add_custom_target(merge_coverage_data
-    COMMAND llvm-profdata merge -sparse tests/.build/coverage/tests.profraw -o tests/.build/coverage/tests.profdata
+    COMMAND llvm-profdata merge -sparse "${CMAKE_CURRENT_BINARY_DIR}/tests.profraw" -o "${CMAKE_CURRENT_BINARY_DIR}/tests.profdata"
     DEPENDS run_test
+    VERBATIM
 )
 add_custom_target(generate_report
-    COMMAND llvm-cov report tests/.build/coverage/tcp_con_test -instr-profile=tests/.build/coverage/tests.profdata "$PWD/tcp_con.c"
+    COMMAND llvm-cov report "$<TARGET_FILE:tcp_con_test>" "-instr-profile=${CMAKE_CURRENT_BINARY_DIR}/tests.profdata" "${run_test}"
     DEPENDS merge_coverage_data
+    VERBATIM
 )
-add_custom_target(show_report
-    COMMAND llvm-cov show tests/.build/coverage/tcp_con_test -instr-profile=tests/.build/coverage/tests.profdata -show-branches=count -format=html "$PWD/tcp_con.c" > tests/coverage/index.html
+add_custom_target(ALL show_report
+    COMMAND llvm-cov show "$<TARGET_FILE:tcp_con_test>" -instr-profile=${CMAKE_CURRENT_BINARY_DIR}/tests.profdata -show-branches=count -format=html -output-dir="${CMAKE_CURRENT_BINARY_DIR}/coverage" "${TCP_CON_SOURCE}"
     DEPENDS merge_coverage_data
+    VERBATIM
 )
-
-add_dependencies()
-add_dependencies()
-add_dependencies()
 
 enable_testing()
 include(GoogleTest)
